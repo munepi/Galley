@@ -1,5 +1,5 @@
 baseURL = "https://munepi.github.io/Galley/"
-languageCode = "en-us"
+locale = "en-us"
 title = "GalleyPDF"
 theme = "hugo-book"
 
