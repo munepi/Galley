@@ -15,6 +15,23 @@ Galley checks for updates once a day and can be updated at any time from
 
 ---
 
+## v0.11
+
+*3 December 2026 —
+[download](https://github.com/munepi/Galley/releases/tag/v0.11)*
+
+### Fixed
+
+- The link preview now follows
+  [Page Color]({{< relref "/docs/features/page-color#link-preview" >}}).
+  With Dark or Charcoal selected, hovering over a link showed the target
+  page as a white snippet over the dark page. The snippet now has the same
+  paper and ink as the page, the tints of Sepia, Orange and Gray included,
+  and in Dark and Charcoal the popover itself is dark
+  ([#19](https://github.com/munepi/Galley/issues/19)).
+
+---
+
 ## v0.10
 
 *31 October 2026 —

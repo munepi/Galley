@@ -51,7 +51,8 @@ Every one of these is a menu item, and every menu item can be rebound; see
   for a zero-distraction interface.
 - Link Preview: hovering over a PDF link for 0.3 s shows a popover with a
   real-size snippet of the target page (internal links) or the URL text
-  (external links).
+  (external links). The snippet follows
+  [Page Color]({{< relref "/docs/features/page-color" >}}).
 - Navigation History: `Cmd + [` / `Cmd + ]` return to where you were before
   following a link, clicking a bookmark or annotation, jumping to a search
   match, or running a Forward Search, the same keys Preview uses.

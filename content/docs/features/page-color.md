@@ -82,6 +82,16 @@ unaffected by this preference.
 > depends on it; if it goes away, Dark simply returns to the default paper
 > color.
 
+## Link preview
+
+The popover that appears when you hover over a link uses the same preset as
+the page, so a snippet of the target page is never a white rectangle over a
+dark page. In Dark and Charcoal the popover frame turns dark as well, even
+when the system is in Light Mode, and the URL popover of an external link
+follows suit. The snippet is rendered the same way as the page: on macOS 26
+and later through PDFKit's own dark rendering, with embedded images kept
+positive; on macOS 25 and earlier by inverting the finished snippet.
+
 ## Cost when off
 
 With Normal selected, no layer filter is installed, no overlay layer is
