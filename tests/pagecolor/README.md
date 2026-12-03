@@ -1,8 +1,9 @@
 # Page Color visual test
 
 Manual check for View > Page Color. Open `pagecolor-test.pdf` in Galley
-(rebuild with `pdflatex pagecolor-test.tex` if needed; `photo.png` is the
-embedded raster image).
+(rebuild with `pdflatex pagecolor-test.tex` if needed, twice so that the
+cross reference resolves into a link; `photo.png` is the embedded raster
+image).
 
 ## Dark / Charcoal
 
@@ -39,6 +40,21 @@ case.
 - Zoom in far: glyph outlines must stay sharp (vector). Bitmapped edges
   mean the tint is being applied through layer.filters instead of the
   multiply-blend overlay — that is a regression.
+
+## Link preview
+
+Hover over the blue section number in "Cross reference to Section 1"
+for 0.3 seconds, in every mode.
+
+- The snippet in the popover has the same paper and ink as the page
+  behind it. A white snippet over a dark or tinted page is a regression.
+- In `Dark` / `Charcoal` the popover frame is dark as well, even when
+  the system is in Light Mode. Hovering over the URL gives a dark
+  popover with the URL text.
+- The snippet is drawn straight from the `PDFPage`, not through the
+  `PDFView`, so it does not pick up Page Color by itself. On macOS 26+
+  it uses the same PDFKit dark rendering as the page; on older macOS it
+  inverts the finished bitmap, like the page fallback does.
 
 ## Normal
 

@@ -908,14 +908,20 @@ class GalleyPDFView: PDFView {
             urlString = url.absoluteString
         }
 
+        // 本体の View ▸ Page Color に合わせる。反転モードでは吹き出しの枠も暗くする
+        let pageColorMode = (NSApp.delegate as? AppDelegate)?.effectivePageColorMode ?? .normal
+
         let popover = NSPopover()
         popover.behavior = .transient
         popover.animates = true
+        if pageColorMode.invertsContent {
+            popover.appearance = NSAppearance(named: .darkAqua)
+        }
         let viewController = NSViewController()
         let view = NSView()
 
         // --- 内部リンク: 実寸での切り出し ---
-        if let dest = destination, let image = createSnippetImage(for: dest) {
+        if let dest = destination, let image = createSnippetImage(for: dest, mode: pageColorMode) {
             let imageView = NSImageView(image: image)
             imageView.frame = NSRect(origin: .zero, size: image.size)
             imageView.wantsLayer = true
@@ -957,7 +963,8 @@ class GalleyPDFView: PDFView {
     }
 
     // リンク先のページの一部を実寸スケールで切り出して画像化する
-    private func createSnippetImage(for dest: PDFDestination, width: CGFloat = 420, height: CGFloat = 160) -> NSImage? {
+    private func createSnippetImage(for dest: PDFDestination, mode: PageColorMode,
+                                    width: CGFloat = 420, height: CGFloat = 160) -> NSImage? {
         guard let page = dest.page else { return nil }
         let bounds = page.bounds(for: .cropBox)
 
@@ -979,20 +986,7 @@ class GalleyPDFView: PDFView {
 
         let cropRect = NSRect(x: cropX, y: cropY, width: width, height: height)
 
-        // NSImage のキャンバスを作成し、PDFの該当部分だけを等倍で描画する
-        let image = NSImage(size: NSSize(width: width, height: height))
-        image.lockFocus()
-        if let context = NSGraphicsContext.current?.cgContext {
-            // 背景を白で塗りつぶす (PDFの背景が透明な場合の対策)
-            NSColor.white.set()
-            NSRect(origin: .zero, size: image.size).fill()
-
-            // 切り出したい領域の左下がキャンバスの(0,0)に合うように座標系をずらす
-            context.translateBy(x: -cropRect.minX, y: -cropRect.minY)
-            page.draw(with: .cropBox, to: context)
-        }
-        image.unlockFocus()
-
-        return image
+        // PDFの該当部分だけを等倍で描画する。配色は本体の View ▸ Page Color に合わせる
+        return AppDelegate.snippetImage(of: page, cropRect: cropRect, mode: mode)
     }
 }

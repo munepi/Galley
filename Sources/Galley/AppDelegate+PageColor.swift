@@ -188,9 +188,19 @@ extension AppDelegate {
         self.updatePageColorObservers(for: mode)
     }
 
-    private static func apply(_ mode: PageColorMode, to view: PDFView) {
+    /// 実際に画面へ出ているモード。システムの Invert Colors が有効なあいだは、
+    /// 二重反転を避けるため反転モードを `.normal` として扱う。
+    var effectivePageColorMode: PageColorMode {
+        Self.effectiveMode(for: self.pageColorMode)
+    }
+
+    private static func effectiveMode(for mode: PageColorMode) -> PageColorMode {
         let systemInverts = NSWorkspace.shared.accessibilityDisplayShouldInvertColors
-        let effective: PageColorMode = (mode.invertsContent && systemInverts) ? .normal : mode
+        return (mode.invertsContent && systemInverts) ? .normal : mode
+    }
+
+    private static func apply(_ mode: PageColorMode, to view: PDFView) {
+        let effective = self.effectiveMode(for: mode)
 
         // まず必ず素の状態に戻す。OFF のときにレンダリング経路へ何も残さないため、
         // 「分岐を挟む」のではなく「経路上からコードを消す」形にしている。
@@ -218,10 +228,7 @@ extension AppDelegate {
 
                 if view.responds(to: setDarkPaperSelector) {
                     // nil を渡すと PDFKit の既定 (#1E1E1E) に戻る。
-                    // 隠し設定は Dark の微調整用なので Charcoal には効かせない。
-                    let paper = (effective == .dark) ? self.darkPaperOverride
-                                                     : effective.darkPaperColor
-                    view.setValue(paper, forKey: darkPaperKey)
+                    view.setValue(self.customDarkPaper(for: effective), forKey: darkPaperKey)
                 }
             } else {
                 // macOS 25 以前へのフォールバック。合成後のピクセルにしか触れないため、
@@ -233,6 +240,12 @@ extension AppDelegate {
         } else if let paper = effective.paperColor {
             self.addTintLayer(paper, to: view)
         }
+    }
+
+    /// 反転モードで PDFKit の既定以外の紙色を使う場合の色。既定のままなら nil。
+    /// 隠し設定は Dark の微調整用なので Charcoal には効かせない。
+    private static func customDarkPaper(for mode: PageColorMode) -> NSColor? {
+        (mode == .dark) ? self.darkPaperOverride : mode.darkPaperColor
     }
 
     private static func setFilters(_ filters: [CIFilter], on view: PDFView) {
@@ -288,6 +301,93 @@ extension AppDelegate {
 
         hue.setValue(NSNumber(value: Float.pi), forKey: kCIInputAngleKey)
         return [invert, hue]
+    }
+
+    // ------------------------------------------
+    // PDFView を通さない描画 (リンクプレビューのスニペット)
+    //
+    // ページの配色は PDFView に掛ける表示効果なので、PDFPage を直接ビットマップへ
+    // 描く箇所には乗らない。本体と同じ見え方をここで作る。
+    // `.normal` のときは「白で塗って page.draw」だけを通る。
+    // ------------------------------------------
+
+    /// PDFKit が自前のダーク表示で使っている描画口。オプションが空なら公開 API の
+    /// `draw(with:to:)` と同じ結果になり、下のキーを真にすると文字とベクタだけが
+    /// 反転する (埋め込みラスタ画像は保護される)。
+    /// 公開ヘッダには無いため、必ず responds(to:) で存在を確かめてから使う。
+    private static let drawWithOptionsSelector =
+        NSSelectorFromString("drawWithBox:inContext:withOptions:")
+    private static let darkModeRenderingOption = "PDFPageImageProperty_DarkModeRendering"
+    private typealias DrawWithOptions =
+        @convention(c) (AnyObject, Selector, Int, CGContext, NSDictionary?) -> Void
+
+    /// `setDarkModeBackgroundColor:` が nil のときに PDFView が使う紙色。
+    /// 紙は PDFView 側が塗るので、ページを直接描くときは自分で下地に敷く。
+    private static let defaultDarkPaper =
+        NSColor(srgbRed: 0x1E/255.0, green: 0x1E/255.0, blue: 0x1E/255.0, alpha: 1)
+
+    /// ページの `cropRect` (ページ座標) を等倍で切り出し、`mode` の配色で画像にする。
+    static func snippetImage(of page: PDFPage, cropRect: NSRect, mode: PageColorMode) -> NSImage {
+        let canvas = NSRect(origin: .zero, size: cropRect.size)
+
+        // 本体の PDFView が SPI で反転している環境でだけ、同じ描画を使う。
+        let usesDarkRendering = mode.invertsContent
+            && PDFView.instancesRespond(to: setAllowsDarkContentSelector)
+            && page.responds(to: drawWithOptionsSelector)
+        let paper: NSColor = usesDarkRendering
+            ? (self.customDarkPaper(for: mode) ?? self.defaultDarkPaper)
+            : .white
+
+        let image = NSImage(size: canvas.size)
+        image.lockFocus()
+        if let context = NSGraphicsContext.current?.cgContext {
+            // 背景を紙の色で塗りつぶす (PDFの背景が透明な場合の対策)
+            paper.set()
+            canvas.fill()
+
+            // 切り出したい領域の左下がキャンバスの(0,0)に合うように座標系をずらす
+            context.saveGState()
+            context.translateBy(x: -cropRect.minX, y: -cropRect.minY)
+            if usesDarkRendering {
+                let draw = unsafeBitCast(page.method(for: drawWithOptionsSelector),
+                                         to: DrawWithOptions.self)
+                draw(page, drawWithOptionsSelector, PDFDisplayBox.cropBox.rawValue, context,
+                     [darkModeRenderingOption: true])
+            } else {
+                page.draw(with: .cropBox, to: context)
+            }
+            context.restoreGState()
+
+            // 紙色モード: 本体の乗算オーバーレイと同じ合成を画像の上で行う。
+            if let tint = mode.paperColor {
+                tint.set()
+                canvas.fill(using: .multiply)
+            }
+        }
+        image.unlockFocus()
+
+        // macOS 25 以前: 本体と同じく、合成後の画素を反転する (埋め込み画像も反転する)。
+        if mode.invertsContent && !usesDarkRendering {
+            return self.applying(self.invertFilters(), to: image)
+        }
+        return image
+    }
+
+    private static func applying(_ filters: [CIFilter], to image: NSImage) -> NSImage {
+        guard !filters.isEmpty,
+              let source = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return image }
+
+        var output = CIImage(cgImage: source)
+        for filter in filters {
+            filter.setValue(output, forKey: kCIInputImageKey)
+            guard let next = filter.outputImage else { return image }
+            output = next
+        }
+
+        // 元画像と同じ色空間で書き出す。既定のままだとタグ無しになり、色がずれる。
+        guard let result = CIContext().createCGImage(output, from: output.extent, format: .RGBA8,
+                                                     colorSpace: source.colorSpace) else { return image }
+        return NSImage(cgImage: result, size: image.size)
     }
 
     // ------------------------------------------
