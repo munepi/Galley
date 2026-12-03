@@ -36,6 +36,10 @@ jobs:
           hugo-version: 'latest'
           extended: true
 
+      # Since Hugo 0.171 (0.169 extended was the last to work), css.Sass needs Dart Sass on PATH
+      - name: Install Dart Sass
+        run: sudo snap install dart-sass
+
       - name: Build site
         env:
           HUGO_ENVIRONMENT: production
