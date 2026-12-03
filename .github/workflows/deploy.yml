@@ -30,13 +30,14 @@ jobs:
         id: pages
         uses: actions/configure-pages@v6
 
+      # Pinned: Hugo 0.171 removed .Sites, which the pinned hugo-book still uses
       - name: Install Hugo
         uses: peaceiris/actions-hugo@v3
         with:
-          hugo-version: 'latest'
+          hugo-version: '0.170.1'
           extended: true
 
-      # Since Hugo 0.171 (0.169 extended was the last to work), css.Sass needs Dart Sass on PATH
+      # css.Sass needs Dart Sass on PATH; the Hugo 0.171 build failed without it
       - name: Install Dart Sass
         run: sudo snap install dart-sass
 
