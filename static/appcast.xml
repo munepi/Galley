@@ -7,6 +7,24 @@
     <link>https://munepi.github.io/Galley/appcast.xml</link>
     <description>Most recent updates to Galley.</description>
     <item>
+      <title>Version 0.11</title>
+      <pubDate>Thu, 03 Dec 2026 12:00:00 +0900</pubDate>
+      <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+      <sparkle:shortVersionString>0.11</sparkle:shortVersionString>
+      <sparkle:version>240</sparkle:version>
+      <description><![CDATA[
+        <h3>🐛 Fixes</h3>
+        <ul>
+          <li>The link preview now follows View &#9656; Page Color. The snippet of the target page has the same paper and ink as the page, the Sepia, Orange and Gray tints included, and with Dark or Charcoal the popover itself is dark instead of a white snippet over a dark page</li>
+        </ul>
+      ]]></description>
+      <enclosure
+        url="https://github.com/munepi/Galley/releases/download/v0.11/GalleyPDF_0.11.dmg"
+        sparkle:edSignature="aRh1RT7dOcH7ahV16LbZ7BMHiZeuxYQ6o4Up504cGzzsS4AYCrTl4doNUC/FfUJTMjywm1VGAkfCnPSzqkQhDA=="
+        length="9237544"
+        type="application/octet-stream" />
+    </item>
+    <item>
       <title>Version 0.10</title>
       <pubDate>Sat, 31 Oct 2026 12:00:00 +0900</pubDate>
       <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
