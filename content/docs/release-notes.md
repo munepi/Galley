@@ -15,6 +15,23 @@ Galley checks for updates once a day and can be updated at any time from
 
 ---
 
+## v0.12
+
+*6 December 2026 —
+[download](https://github.com/munepi/Galley/releases/tag/v0.12)*
+
+### Fixed
+
+- Each reload scrolled the page up by about a line, so a document you
+  recompiled repeatedly crept upward even when nothing in it had changed.
+  PDFKit's own way of saving and restoring the position disagreed by the
+  height of the title bar; Galley now does the conversion itself, the same
+  way in both directions. Restore Last Position, which saved the position
+  the same way, now also reopens a PDF exactly where you left it
+  ([#20](https://github.com/munepi/Galley/issues/20)).
+
+---
+
 ## v0.11
 
 *3 December 2026 —
