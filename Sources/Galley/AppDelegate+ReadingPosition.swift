@@ -61,13 +61,12 @@ extension AppDelegate {
               let url = self.fileURL,
               let view = activeView,
               let document = view.document,
-              let dest = view.currentDestination,
-              let page = dest.page else { return }
+              let anchor = view.captureAnchor() else { return }
 
         // reloadPDF と同じく、ページ番号とページ内の位置で持つ
-        let pageIndex = document.index(for: page)
+        let pageIndex = anchor.pageIndex
         readingPositionStore.record(url: url, pageCount: document.pageCount, pageIndex: pageIndex,
-                                    point: dest.point, autoScales: view.autoScales,
+                                    point: anchor.pagePoint, autoScales: view.autoScales,
                                     scaleFactor: view.scaleFactor)
         Log.file.info("readingPosition: recorded page \(pageIndex + 1) of \(url.lastPathComponent, privacy: .public)")
     }
@@ -76,7 +75,7 @@ extension AppDelegate {
     func restoreReadingPosition(url: URL, document: PDFDocument) {
         guard restoresLastPosition,
               let entry = readingPositionStore.entry(for: url, pageCount: document.pageCount),
-              let page = document.page(at: entry.pageIndex) else { return }
+              entry.pageIndex < document.pageCount else { return }
 
         // 倍率はズーム系の操作と同じく A/B 両方へ (リロード時の不整合を防ぐ)
         for view in [pdfViewA, pdfViewB] {
@@ -86,8 +85,9 @@ extension AppDelegate {
             }
         }
 
-        let point = CGPoint(x: entry.pointX, y: entry.pointY)
-        self.activePDFView.go(to: PDFDestination(page: page, at: point))
+        let anchor = PDFViewAnchor(pageIndex: entry.pageIndex,
+                                   pagePoint: CGPoint(x: entry.pointX, y: entry.pointY))
+        self.activePDFView.restore(anchor)
         Log.file.info("readingPosition: restored page \(entry.pageIndex + 1) of \(url.lastPathComponent, privacy: .public)")
     }
 }

@@ -169,15 +169,9 @@ extension AppDelegate {
 
         Log.file.info("reloadPDF: start gen=\(gen) url=\(url.lastPathComponent, privacy: .public)")
 
-        let currentPageIndex: Int
-        let currentPoint: CGPoint
-        if let dest = activeView.currentDestination, let page = dest.page, let doc = activeView.document {
-            currentPageIndex = doc.index(for: page)
-            currentPoint = dest.point
-        } else {
-            currentPageIndex = 0
-            currentPoint = .zero
-        }
+        // currentDestination / go(to:) の往復はタイトルバーのインセットぶんずれて累積するため、
+        // 自前の対称な変換で位置を持ち越す (#20)
+        let anchor = activeView.captureAnchor()
 
         DispatchQueue.global(qos: .userInitiated).async {
             // LaTeXコンパイラがPDFを生成途中しているにおける安全装置
@@ -192,15 +186,14 @@ extension AppDelegate {
                 }
 
                 hiddenView.document = newDocument
-                if currentPageIndex < newDocument.pageCount,
-                   let newPage = newDocument.page(at: currentPageIndex) {
-                    let newDest = PDFDestination(page: newPage, at: currentPoint)
-                    hiddenView.go(to: newDest)
-                }
 
+                // 位置の換算は倍率に依存するので、倍率を揃えてから戻す
                 hiddenView.autoScales = activeView.autoScales
                 if !activeView.autoScales {
                     hiddenView.scaleFactor = activeView.scaleFactor
+                }
+                if let anchor {
+                    hiddenView.restore(anchor)
                 }
 
                 self.clearSearchHighlights()
