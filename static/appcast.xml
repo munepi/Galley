@@ -7,6 +7,24 @@
     <link>https://munepi.github.io/Galley/appcast.xml</link>
     <description>Most recent updates to Galley.</description>
     <item>
+      <title>Version 0.12</title>
+      <pubDate>Sun, 06 Dec 2026 12:00:00 +0900</pubDate>
+      <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+      <sparkle:shortVersionString>0.12</sparkle:shortVersionString>
+      <sparkle:version>243</sparkle:version>
+      <description><![CDATA[
+        <h3>🐛 Fixes</h3>
+        <ul>
+          <li>Each reload no longer scrolls the page up by about a line, so a document you recompile again and again stays where you are reading. Restore Last Position, which had the same offset, now reopens a PDF exactly where you left it</li>
+        </ul>
+      ]]></description>
+      <enclosure
+        url="https://github.com/munepi/Galley/releases/download/v0.12/GalleyPDF_0.12.dmg"
+        sparkle:edSignature="YaO/q8s9MH7qB+0Yp9E43nlalX6ktcZITmAQSMkx5uxIOc5ZkYtMqAFRr45ZeJIFTIuhVX/EvLDJFQxEQnpoDA=="
+        length="9234888"
+        type="application/octet-stream" />
+    </item>
+    <item>
       <title>Version 0.11</title>
       <pubDate>Thu, 03 Dec 2026 12:00:00 +0900</pubDate>
       <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
