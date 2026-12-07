@@ -61,8 +61,11 @@ extension AppDelegate {
         // --- コンテンツの構築 ---
 
         // ロゴ
+        // アプリアイコン (Assets.car) ではなく、トレイの絵の GalleyPDF.png を拡張子まで指定して読む。
+        // NSImage(named:) だとアセットカタログのアプリアイコンが先に見つかる
         // 読み込めなかった場合のフォールバックとして doc のシンボルを指定
-        let logoImage = NSImage(named: "GalleyPDF") ?? NSImage(systemSymbolName: "doc.text", accessibilityDescription: "Galley Logo")
+        let logoImage = Bundle.main.url(forResource: "GalleyPDF", withExtension: "png").flatMap { NSImage(contentsOf: $0) }
+            ?? NSImage(systemSymbolName: "doc.text", accessibilityDescription: "Galley Logo")
         let logoImageView = NSImageView(image: logoImage!)
         logoImageView.translatesAutoresizingMaskIntoConstraints = false
         logoImageView.widthAnchor.constraint(equalToConstant: 96).isActive = true

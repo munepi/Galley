@@ -33,6 +33,12 @@ CLI_DIR := $(MACOS_DIR)/bin
 RESOURCES_DIR := $(CONTENTS_DIR)/Resources
 FRAMEWORKS_DIR := $(CONTENTS_DIR)/Frameworks
 
+# App icon: an Icon Composer document, compiled by actool into Assets.car
+# (CFBundleIconName, macOS 26 and later) and GalleyPDF.icns (CFBundleIconFile,
+# for earlier systems).
+ICON_SRC := $(APP_NAME).icon
+ICON_BUILD_DIR := .build/icon
+
 # Sparkle (auto-update) ----------------------------------------------------
 # Channel-specific values. Override on the command line for the pro channel:
 #   make app SU_FEED_URL=https://example.com/pro-appcast.xml SU_PUBLIC_ED_KEY=...
@@ -110,7 +116,7 @@ check-sdk-stamp:
 	done; echo "LC_BUILD_VERSION sdk $(SDK_VERSION) OK: $(BUILD_PATH)"
 
 .PHONY: app
-app $(APP_NAME).app: build $(APP_NAME).icns Info.plist
+app $(APP_NAME).app: build $(ICON_BUILD_DIR)/Assets.car Info.plist
 	@echo "Packaging $(BUNDLE_NAME)..."
 	mkdir -p $(MACOS_DIR)
 	mkdir -p $(CLI_DIR)
@@ -119,7 +125,7 @@ app $(APP_NAME).app: build $(APP_NAME).icns Info.plist
 	echo 'CFBundleName = "Galley";\nCFBundleDisplayName = "Galley";' > $(RESOURCES_DIR)/en.lproj/InfoPlist.strings
 	cp $(BUILD_PATH) $(MACOS_DIR)/
 	cp Info.plist $(CONTENTS_DIR)/
-	cp $(APP_NAME).icns $(RESOURCES_DIR)/
+	cp $(ICON_BUILD_DIR)/Assets.car $(ICON_BUILD_DIR)/$(APP_NAME).icns $(RESOURCES_DIR)/
 	cp $(APP_NAME).png $(RESOURCES_DIR)/
 	chmod +x $(MACOS_DIR)/$(APP_NAME)
 	# --- Command line front end (symlinked onto PATH by the Homebrew cask) ---
@@ -135,9 +141,18 @@ app $(APP_NAME).app: build $(APP_NAME).icns Info.plist
 	touch $(BUNDLE_NAME)
 	@echo "Done! You can find $(BUNDLE_NAME) in the current directory."
 
-.PHONY: icns
-icns $(APP_NAME).icns: make_icon.bash
-	./make_icon.bash
+# --standalone-icon-behavior all puts every size from 16 to 1024 into the .icns;
+# without it actool stops at 256.
+.PHONY: icon
+icon $(ICON_BUILD_DIR)/Assets.car: $(ICON_SRC)/icon.json $(wildcard $(ICON_SRC)/Assets/*)
+	rm -rf $(ICON_BUILD_DIR)
+	mkdir -p $(ICON_BUILD_DIR)
+	xcrun actool $(CURDIR)/$(ICON_SRC) --compile $(CURDIR)/$(ICON_BUILD_DIR) --platform macosx \
+	  --minimum-deployment-target $(MACOS_MIN) --app-icon $(APP_NAME) \
+	  --standalone-icon-behavior all \
+	  --output-partial-info-plist $(CURDIR)/$(ICON_BUILD_DIR)/partial.plist \
+	  --errors --warnings --notices --output-format human-readable-text
+	test -s $(ICON_BUILD_DIR)/Assets.car && test -s $(ICON_BUILD_DIR)/$(APP_NAME).icns
 
 .PHONY: install
 install: app

@@ -10,6 +10,8 @@
     <string>Galley</string>
     <key>CFBundleIconFile</key>
     <string>GalleyPDF.icns</string>
+    <key>CFBundleIconName</key>
+    <string>GalleyPDF</string>
     <key>CFBundleIdentifier</key>
     <string>com.github.munepi.galley</string>
     <key>CFBundleURLTypes</key>
