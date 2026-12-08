@@ -886,7 +886,7 @@ class GalleyPDFView: PDFView {
         }
     }
 
-    private func cancelLinkPreview() {
+    func cancelLinkPreview() {
         linkPreviewTimer?.invalidate()
         linkPreviewTimer = nil
         linkPreviewPopover?.close()
