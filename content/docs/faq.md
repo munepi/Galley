@@ -7,7 +7,33 @@ weight = 52
 
 ## Can Galley open PostScript (.ps, .eps) or DVI files?
 
-No. Galley opens PDF only.
+No. Galley opens PDF only, and it does not convert other formats to PDF behind
+your back.
+
+Turning PostScript into PDF is not a neutral step. The converter interprets the
+PostScript and writes a new PDF, and its settings decide what that PDF
+contains: the PDF version and whether it conforms to PDF/X, whether images are
+recompressed (perhaps lossily) or downsampled, how fonts are embedded, whether
+colors are converted, how overprint is carried over, even whether pages are
+rotated. Acrobat Distiller with one set of job options and Ghostscript with
+another will make different PDFs from the same PostScript.
+
+Galley is built for checking the file you are about to hand on. The
+[Color Picker]({{< relref "features/color-picker" >}}), its separations and TAC
+readouts, and the [PDF Info Sidebar]({{< relref "features/pdf-info-sidebar" >}})
+all describe the PDF that is open. If Galley converted PostScript silently,
+they would describe a temporary PDF made with settings nobody chose, not the
+file you deliver. So the conversion is yours to make, with settings you choose:
+
+- For production, convert with settings that match the delivery spec, for
+  example Acrobat Distiller with the PDF/X-1a or PDF/X-4 job options your
+  printer asks for, or Ghostscript's `pdfwrite` with the equivalent parameters
+  set explicitly. Then open the resulting PDF in Galley and check it.
+- In a TeX workflow, have the build produce the PDF in the first place, for
+  example with `latexmk -pdf`, `latexmk -pdfdvi` or `latexmk -pdfps`. Galley
+  then reloads the PDF whenever it is rebuilt, and SyncTeX works as usual.
+
+### How Skim opens them
 
 Skim appears to open these files, but it does not draw PostScript or DVI
 itself. When you open one, Skim converts it to PDF behind the scenes and shows
@@ -23,17 +49,11 @@ that PDF:
   `/usr/bin/pstopdf` and Preview's ability to open PostScript.
 - DVI and XDV: Skim runs `dvipdfmx` or `xdvipdfmx` from TeX Live.
 
-You can run the same conversion yourself and open the result in Galley:
-
-```bash
-ps2pdf paper.ps                 # writes paper.pdf
-ps2pdf -dEPSCrop figure.eps     # crops the PDF to the EPS bounding box
-dvipdfmx paper.dvi              # writes paper.pdf
-```
-
-In a TeX workflow it is simpler to have the build produce the PDF in the first
-place, for example with `latexmk -pdf`, `latexmk -pdfdvi` or `latexmk -pdfps`.
-Galley then reloads the PDF whenever it is rebuilt, and SyncTeX works as usual.
+Skim passes `ps2pdf` no settings beyond `-dALLOWPSTRANSPARENCY` (and
+`-dEPSCrop` for EPS), so what it shows is Ghostscript's default conversion:
+not PDF/X, with no output intent, and with color images that Ghostscript may
+re-encode as JPEG. That is fine for reading a paper, but it is not the PDF you
+would send to press.
 
 ## Why doesn't Dark change link colors, the way Skim's dark mode does?
 
