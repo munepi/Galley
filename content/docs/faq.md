@@ -5,10 +5,6 @@ weight = 52
 
 # Frequently Asked Questions
 
-Many questions about Galley start from "Skim does X". Galley, Skim and Preview
-all draw pages with Apple's PDFKit, but where Skim and Preview part ways,
-Galley follows Preview and shows the PDF as its author made it.
-
 ## Can Galley open PostScript (.ps, .eps) or DVI files?
 
 No. Galley opens PDF only.

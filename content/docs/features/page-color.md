@@ -49,7 +49,7 @@ a layer filter. The fallback inverts embedded images as well, cannot set the
 paper color (so Charcoal looks like Dark), and rasterizes at the current zoom
 level rather than staying vector.
 
-Why Dark leaves link colors alone, unlike Skim's dark mode, is covered in the
+Why Dark leaves link colors as the PDF specifies is covered in the
 [FAQ]({{< relref "faq#why-doesnt-dark-change-link-colors-the-way-skims-dark-mode-does" >}}).
 
 ## Sepia, Orange and Gray

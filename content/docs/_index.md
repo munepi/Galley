@@ -27,7 +27,7 @@ If you already have Galley installed, jump to
   selection, custom editor command, debug mode, and other `defaults` keys.
 - [Reference]({{< relref "reference" >}}) — keyboard shortcuts, the full list
   of `UserDefaults` keys, and the `galleypdf` command.
-- [FAQ]({{< relref "faq" >}}) — common "Skim does X" questions: PostScript and
+- [FAQ]({{< relref "faq" >}}) — frequently asked questions: PostScript and
   DVI files, and link colors in Dark.
 - [Release Notes]({{< relref "release-notes" >}}) — what changed in each
   version.
