@@ -388,7 +388,7 @@ Alternatively, open Console.app, select your Mac under *Devices*, and filter by 
 | Find | `Cmd + F` (toggle search bar) |
 | Find Next / Previous | `Cmd + G` / `Shift + Cmd + G` (also `Enter` / `Shift + Enter` while the search bar is focused) |
 | Use Selection for Find | `Cmd + E` |
-| Zoom In/Out | `Cmd + "+"` / `Cmd + "-"` |
+| Zoom In/Out | `Cmd + "+"` / `Cmd + "-"`, or `Option + Scroll` at the cursor |
 | Actual Size | `Cmd + 0` |
 | Auto Resize | `Cmd + _` |
 | Single Page | `Cmd + 1` |
@@ -417,6 +417,12 @@ Alternatively, open Console.app, select your Mac under *Devices*, and filter by 
 * Direct Jump: when you type a page number or label without any modifier keys, a minimalist HUD will appear at the bottom to guide your jump instantly. The input auto-commits after 1 second of inactivity.
 * Window Title Info: to keep the interface zero-distraction, the title bar dynamically displays `<FileName> - Page <label> (<physical>/<total>)` (e.g., `document.pdf - Page iv (4/120)`).
 * Link Preview: hovering over a PDF link for 0.3 seconds shows a popover with a real-size snippet of the target page (internal links) or the URL text (external links). The snippet follows View ▸ Page Color. Clicking a link follows it normally.
+* Scroll-Wheel Zoom: holding `Option` while scrolling (a mouse wheel, or two fingers on a trackpad) zooms in and out around the pointer, as in Skim. The direction follows your scroll direction setting, as in Skim: scrolling up (the wheel rolled away from you, or the fingers moved down with natural scrolling on) zooms in. To use other modifiers, or to turn it off, set the hidden `wheelZoomModifiers` preference (any of `cmd`, `opt`, `ctrl`, `shift`, joined by `+`); it applies immediately, and `defaults delete com.github.munepi.galley wheelZoomModifiers` restores `Option`.
+
+  ~~~bash
+  defaults write com.github.munepi.galley wheelZoomModifiers -string "cmd+opt"
+  defaults write com.github.munepi.galley wheelZoomModifiers -string "none"
+  ~~~
 * Navigation History: `Cmd + [` / `Cmd + ]` return to where you were before following a link, clicking a bookmark or annotation, jumping to a search match, or running a Forward Search, the same keys Preview uses.
 * Hold to Quit: a quick `Cmd + Q` only shows "Hold ⌘Q to Quit"; keep holding for a second, or press it again while the message is showing, to quit, as in Chrome. This guards the preview against a stray keystroke while you are typing in your editor. Quitting from the menu, the Dock or a script is immediate, and Galley ▸ Warn Before Quitting restores the immediate `Cmd + Q`.
 * No `Cmd + W`: Galley has a single window, so closing it quits the app. File ▸ Close is therefore left without a key; if you want one, bind it yourself as described in [Custom Key Bindings](#custom-key-bindings-vim-style-and-others), e.g. `defaults write com.github.munepi.galley NSUserKeyEquivalents -dict-add "Close" "@w"`.

@@ -588,7 +588,8 @@ struct GalleyApp {
         }
         self.sidebarController = sidebar
 
-        let window = NSWindow(
+        // GalleyWindow: ⌥+スクロールでのズーム (#22) をイベント配送前に拾う
+        let window = GalleyWindow(
             contentRect: container.bounds,
             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered, defer: false)
