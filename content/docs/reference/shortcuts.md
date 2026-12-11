@@ -13,7 +13,7 @@ weight = 10
 | Find                    | `Cmd + F` (toggle search bar)                                                  |
 | Find Next / Previous    | `Cmd + G` / `Shift + Cmd + G` (also `Enter` / `Shift + Enter` while the search bar is focused) |
 | Use Selection for Find  | `Cmd + E`                                                                      |
-| Zoom In / Out           | `Cmd + +` / `Cmd + -`                                                          |
+| Zoom In / Out           | `Cmd + +` / `Cmd + -`, or `Option + Scroll` at the pointer                     |
 | Actual Size             | `Cmd + 0`                                                                      |
 | Auto Resize             | `Cmd + _`                                                                      |
 | Single Page             | `Cmd + 1`                                                                      |
@@ -53,6 +53,21 @@ Every one of these is a menu item, and every menu item can be rebound; see
   real-size snippet of the target page (internal links) or the URL text
   (external links). The snippet follows
   [Page Color]({{< relref "/docs/features/page-color" >}}).
+- Scroll-Wheel Zoom: holding `Option` while scrolling (a mouse wheel, or two
+  fingers on a trackpad) zooms in and out around the pointer, as in Skim. The
+  direction follows your scroll direction setting, as in Skim: scrolling up
+  (the wheel rolled away from you, or the fingers moved down with natural
+  scrolling on) zooms in. To use other modifiers, or to turn it off, set the
+  hidden `wheelZoomModifiers` preference (any of `cmd`, `opt`, `ctrl`,
+  `shift`, joined by `+`, or `none`). It applies immediately, and deleting the
+  key restores `Option`:
+
+  ```bash
+  defaults write com.github.munepi.galley wheelZoomModifiers -string "cmd+opt"
+  defaults write com.github.munepi.galley wheelZoomModifiers -string "none"
+  defaults delete com.github.munepi.galley wheelZoomModifiers
+  ```
+
 - Navigation History: `Cmd + [` / `Cmd + ]` return to where you were before
   following a link, clicking a bookmark or annotation, jumping to a search
   match, or running a Forward Search, the same keys Preview uses.

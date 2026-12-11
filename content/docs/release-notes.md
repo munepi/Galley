@@ -15,6 +15,30 @@ Galley checks for updates once a day and can be updated at any time from
 
 ---
 
+## v0.13
+
+*11 December 2026 —
+[download](https://github.com/munepi/Galley/releases/tag/v0.13)*
+
+### New
+
+- Hold `Option` while scrolling, with a mouse wheel or two fingers on a
+  trackpad, to zoom in and out around the pointer, as in Skim. The direction
+  follows your scroll direction setting. The modifiers can be changed, or the
+  feature turned off, with the hidden `wheelZoomModifiers` preference; see
+  [Keyboard Shortcuts]({{< relref "/docs/reference/shortcuts" >}})
+  ([#22](https://github.com/munepi/Galley/issues/22)).
+
+### Changed
+
+- A new app icon, made in Icon Composer: the paper and fountain pen on a
+  wooden background that fills the rounded square. On macOS 26 and later the
+  old tray-shaped icon was shrunk onto a gray platter, in the Dock and in
+  Finder; the new one is shown full size. Earlier versions of macOS get the
+  same design. The About window keeps the tray artwork.
+
+---
+
 ## v0.12
 
 *6 December 2026 —
