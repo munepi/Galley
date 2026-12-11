@@ -7,6 +7,28 @@
     <link>https://munepi.github.io/Galley/appcast.xml</link>
     <description>Most recent updates to Galley.</description>
     <item>
+      <title>Version 0.13</title>
+      <pubDate>Fri, 11 Dec 2026 12:00:00 +0900</pubDate>
+      <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+      <sparkle:shortVersionString>0.13</sparkle:shortVersionString>
+      <sparkle:version>251</sparkle:version>
+      <description><![CDATA[
+        <h3>✨ New Features</h3>
+        <ul>
+          <li>Hold Option while scrolling, with a mouse wheel or two fingers on a trackpad, to zoom in and out around the pointer, as in Skim. The hidden <code>wheelZoomModifiers</code> preference changes the modifiers or turns it off</li>
+        </ul>
+        <h3>🔄 Changes</h3>
+        <ul>
+          <li>A new app icon, made in Icon Composer. On macOS 26 and later it is no longer shrunk onto a gray platter in the Dock and Finder</li>
+        </ul>
+      ]]></description>
+      <enclosure
+        url="https://github.com/munepi/Galley/releases/download/v0.13/GalleyPDF_0.13.dmg"
+        sparkle:edSignature="5jbRnRfqxphStjqywU5H7lBX5u7Grms7bBkYxTYkX5W4tD3pVz6CDNrwsOHUV2/ux8SFPpFxulxvN7Qpj8avCg=="
+        length="13441249"
+        type="application/octet-stream" />
+    </item>
+    <item>
       <title>Version 0.12</title>
       <pubDate>Sun, 06 Dec 2026 12:00:00 +0900</pubDate>
       <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
